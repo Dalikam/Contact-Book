@@ -8,11 +8,6 @@ import { validateTown } from "./validateTown";
 import { validatePhoneNumber } from "./validatePhoneNumber";
 import { validateDateOfBirth } from "./validateDateOfBirth";
 
-/**
- * Run all per-field validators and return an errors object:
- * { firstName: "Required", phoneNumber: "Invalid phone", ... }
- * Empty object => no errors.
- */
 export function validateCustomer(customer) {
   const errors = {};
 
