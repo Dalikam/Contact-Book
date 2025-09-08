@@ -1,56 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { fetchCustomers, createCustomer, updateCustomer, deleteCustomer } from "./api";
 import "./index.css";
-
-function emptyCustomer() {
-  return {
-    firstName: "",
-    lastName: "",
-    streetName: "",
-    houseNumber: "",
-    apartmentNumber: "",
-    postalCode: "",
-    town: "",
-    phoneNumber: "",
-    dateOfBirth: ""
-  };
-}
-
-function validateCustomer(c) {
-  const errors = {};
-  const isEmpty = (v) => v === null || v === undefined || String(v).trim() === "";
-
-  if (isEmpty(c.firstName)) errors.firstName = "Required";
-  if (isEmpty(c.lastName)) errors.lastName = "Required";
-  if (isEmpty(c.streetName)) errors.streetName = "Required";
-  if (isEmpty(c.houseNumber)) errors.houseNumber = "Required";
-  if (isEmpty(c.postalCode)) errors.postalCode = "Required";
-  if (isEmpty(c.town)) errors.town = "Required";
-
-  const phone = String(c.phoneNumber ?? "").trim();
-  const phoneRe = /^\+?[0-9 \-()]{7,20}$/;
-  if (isEmpty(phone)) errors.phoneNumber = "Required";
-  else if (!phoneRe.test(phone)) errors.phoneNumber = "Invalid phone";
-
-  if (isEmpty(c.dateOfBirth)) errors.dateOfBirth = "Required";
-  else {
-    const d = new Date(c.dateOfBirth);
-    if (isNaN(d.getTime())) errors.dateOfBirth = "Invalid date";
-    else if (d > new Date()) errors.dateOfBirth = "Date in future";
-  }
-
-  return errors;
-}
-
-function computeAge(dobIso) {
-  if (!dobIso) return "";
-  const dob = new Date(dobIso);
-  const today = new Date();
-  let age = today.getFullYear() - dob.getFullYear();
-  const m = today.getMonth() - dob.getMonth();
-  if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
-  return age;
-}
+import { emptyCustomer } from "./utils/emptyCustomer";
+import { validateCustomer } from "./utils/validators/validateCustomer";
+import { computeAge } from "./utils/computeAge";
 
 export default function App() {
   const [rows, setRows] = useState([]);
