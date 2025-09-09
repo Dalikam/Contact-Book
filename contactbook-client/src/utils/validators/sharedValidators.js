@@ -1,3 +1,5 @@
+import { validateMessages } from "../../constants/messages.js";
+
 export const isEmpty = (v) =>
     v === null || v === undefined || String(v).trim() === "";
 
@@ -36,8 +38,10 @@ export function tryParseDate(value) {
     if (!value) return null;
     if (value instanceof Date && !Number.isNaN(value.getTime())) return value;
     const str = asTrimmedString(value);
+
     const iso = new Date(str);
     if (!Number.isNaN(iso.getTime())) return iso;
+
     const dotMatch = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(str);
     if (dotMatch) {
         const [, d, m, y] = dotMatch;
@@ -47,37 +51,56 @@ export function tryParseDate(value) {
     return null;
 }
 
+export const apartmentAllowedPattern = /^[\p{L}0-9\/\-\s]+$/u;
+export const apartmentSeparatorChars = "/\\-\\s";
+export const apartmentLeadingOrTrailingSeparatorPattern = new RegExp(`^[${apartmentSeparatorChars}]|[${apartmentSeparatorChars}]$`);
+export const apartmentConsecutiveSeparatorPattern = new RegExp(`[${apartmentSeparatorChars}]{2,}`);
+
+export function startsOrEndsWithApartmentSeparator(s) {
+    return apartmentLeadingOrTrailingSeparatorPattern.test(s);
+}
+export function hasConsecutiveApartmentSeparators(s) {
+    return apartmentConsecutiveSeparatorPattern.test(s);
+}
+export function isValidApartmentChars(s) {
+    return apartmentAllowedPattern.test(s);
+}
+export function normalizeApartmentString(s) {
+    if (s == null) return "";
+    return String(s).replace(/\u00A0|\u2007|\u202F/g, " ").trim();
+}
+
 export function validateNameField(value, opts = {}) {
-  const {
-    required = true,
-    minLength = 2,
-    maxLength = 50,
-    allowHyphen = true,
-    allowApostrophe = true,
-    allowSpace = true,
-    fieldLabel = "Field",
-  } = opts;
+    const {
+        required = true,
+        minLength = 2,
+        maxLength = 50,
+        allowHyphen = true,
+        allowApostrophe = true,
+        allowSpace = true,
+        fieldLabel = "Field",
+    } = opts;
 
-  if (isEmpty(value)) return required ? "Required" : null;
+    if (isEmpty(value)) return required ? `${fieldLabel} ${validateMessages.required}` : null;
 
-  const raw = asTrimmedString(value);
-  const normalized = normalizeApostrophes(raw);
+    const raw = asTrimmedString(value);
+    const normalized = normalizeApostrophes(raw);
 
-  const lenErr = validateLength(normalized, minLength, maxLength);
-  if (lenErr) return `${fieldLabel}: ${lenErr}`;
+    const lenErr = validateLength(normalized, minLength, maxLength);
+    if (lenErr) return `${fieldLabel}: ${lenErr}`;
 
-  if (!startsAndEndsWithLetter(normalized)) {
-    return `${fieldLabel} must start and end with a letter`;
-  }
+    if (!startsAndEndsWithLetter(normalized)) {
+        return `${fieldLabel} must start and end with a letter`;
+    }
 
-  if (hasConsecutiveNonLetters(normalized)) {
-    return `${fieldLabel} contains invalid consecutive special characters`;
-  }
+    if (hasConsecutiveNonLetters(normalized)) {
+        return `${fieldLabel} contains invalid consecutive special characters`;
+    }
 
-  const allowed = buildAllowedCharRegex({ allowHyphen, allowApostrophe, allowSpace });
-  if (!allowed.test(normalized)) {
-    return `${fieldLabel} contains invalid characters`;
-  }
+    const allowed = buildAllowedCharRegex({ allowHyphen, allowApostrophe, allowSpace });
+    if (!allowed.test(normalized)) {
+        return `${fieldLabel} contains invalid characters`;
+    }
 
-  return null;
+    return null;
 }

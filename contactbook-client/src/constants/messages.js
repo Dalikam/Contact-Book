@@ -15,4 +15,25 @@ export const validateMessages = {
 
   consecutiveSeparators: (fieldLabel) =>
     `${fieldLabel} contains invalid consecutive separators`,
+
+  invalidDate: (fieldLabel = "Date") =>
+    `${fieldLabel} is invalid`,
+
+  dateInFuture: (fieldLabel = "Date") =>
+    `${fieldLabel} must not be in the future`,
+
+  tooYoung: (fieldLabel, min) =>
+    `${fieldLabel} must represent age at least ${min}`,
+
+  tooOld: (fieldLabel, max) =>
+    `${fieldLabel} must represent age at most ${max}`,
+
+  invalidPhone: "Invalid phone number",
+  phoneTooShort: (minDigits) => `Phone number must contain at least ${minDigits} digits`,
+
+  invalidHouseNumber: "Invalid house number",
+  houseNumberTooLong: (max) => `House number must be at most ${max} characters`,
+
+  invalidPostalCode: "Invalid postal code",
+  postalCodeTooShort: (min) => `Postal code must be at least ${min} characters`,
 };

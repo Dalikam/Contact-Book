@@ -1,19 +1,22 @@
-import { isEmpty, asTrimmedString } from "./sharedValidators.js";
+import { isEmpty, asTrimmedString, normalizeApartmentString, isValidApartmentChars, startsOrEndsWithApartmentSeparator, hasConsecutiveApartmentSeparators } from "./sharedValidators.js";
+import { validateMessages } from "../../constants/messages.js";
 
-export function validateApartmentNumber(apartmentNumber, { required = false, minLength = 1, maxLength = 10 } = {}) {
-  if (isEmpty(apartmentNumber)) return required ? "Required" : null;
+export function validateApartmentNumber(
+  apartmentNumber,
+  { required = false, minLength = 1, maxLength = 10, fieldLabel = "Apartment number" } = {}
+) {
+  if (isEmpty(apartmentNumber)) return required ? `${fieldLabel} ${validateMessages.required}` : null;
 
-  const s = asTrimmedString(apartmentNumber);
+  const s = normalizeApartmentString(asTrimmedString(apartmentNumber));
 
-  if (s.length < minLength) return `Apartment number must be at least ${minLength} character${minLength > 1 ? "s" : ""}`;
-  if (s.length > maxLength) return `Apartment number must be at most ${maxLength} characters`;
+  if (s.length < minLength) return validateMessages.tooShort(fieldLabel, minLength);
+  if (s.length > maxLength) return validateMessages.tooLong(fieldLabel, maxLength);
 
-  const validPattern = /^[\p{L}0-9\/\-\s]+$/u;
-  if (!validPattern.test(s)) return "Invalid apartment number";
+  if (!isValidApartmentChars(s)) return validateMessages.invalidPattern(fieldLabel);
 
-  if (/^[\/\-\s]/.test(s) || /[\/\-\s]$/.test(s)) return "Apartment number must not start or end with a separator";
+  if (startsOrEndsWithApartmentSeparator(s)) return validateMessages.startsOrEndsWithSeparator(fieldLabel);
 
-  if (/[\/\-\s]{2,}/.test(s)) return "Apartment number contains invalid consecutive separators";
+  if (hasConsecutiveApartmentSeparators(s)) return validateMessages.consecutiveSeparators(fieldLabel);
 
   return null;
 }

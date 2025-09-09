@@ -1,16 +1,20 @@
 import { isEmpty, tryParseDate } from "./sharedValidators.js";
+import { validateMessages } from "../../constants/messages.js";
 
-export function validateDateOfBirth(dateOfBirth, { required = true, minAge = 0, maxAge = 120 } = {}) {
-  if (isEmpty(dateOfBirth)) return required ? "Required" : null;
+export function validateDateOfBirth(dateOfBirth, { required = true, minAge = 0, maxAge = 150, fieldLabel = "Date of birth" } = {}) {
+  if (isEmpty(dateOfBirth)) return required ? `${fieldLabel} ${validateMessages.required}` : null;
 
   const parsed = tryParseDate(dateOfBirth);
-  if (!parsed) return "Invalid date";
+  if (!parsed) return validateMessages.invalidPattern(fieldLabel);
 
   const now = new Date();
-  if (parsed > now) return "Date in future";
+  if (parsed > now) return validateMessages.dateInFuture ? validateMessages.dateInFuture(fieldLabel) : validateMessages.dateInFuture(fieldLabel);
 
-  const age = Math.floor((now - parsed) / (365.25 * 24 * 3600 * 1000));
-  if (age < minAge) return `Age must be at least ${minAge}`;
-  if (age > maxAge) return `Age must be at most ${maxAge}`;
+  let age = now.getFullYear() - parsed.getFullYear();
+  const m = now.getMonth() - parsed.getMonth();
+  if (m < 0 || (m === 0 && now.getDate() < parsed.getDate())) age--;
+
+  if (age < minAge) return validateMessages.tooYoung(fieldLabel, minAge);
+  if (age > maxAge) return validateMessages.tooOld(fieldLabel, maxAge);
   return null;
 }
