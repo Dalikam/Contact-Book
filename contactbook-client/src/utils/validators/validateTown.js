@@ -1,6 +1,14 @@
-export function validateTown(town) {
-  if (town === null || town === undefined || String(town).trim() === "") {
-    return "Required";
-  }
-  return null;
+import { validateNameField } from "./sharedValidators.js";
+
+export function validateTown(town, options = {}) {
+  const opts = {
+    fieldLabel: "Town",
+    minLength: 1,
+    maxLength: 100,
+    allowHyphen: true,
+    allowApostrophe: true,
+    allowSpace: true,
+    ...options,
+  };
+  return validateNameField(town, opts);
 }

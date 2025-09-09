@@ -1,7 +1,10 @@
-export function validatePhoneNumber(phoneNumber) {
-  const trimmedPhone = String(phoneNumber ?? "").trim();
-  const phonePattern = /^\+?[0-9 \-()]{7,20}$/;
-  if (trimmedPhone === "") return "Required";
-  if (!phonePattern.test(trimmedPhone)) return "Invalid phone";
+import { isEmpty, asTrimmedString, countDigits } from "./sharedValidators.js";
+
+export function validatePhoneNumber(phoneNumber, { required = true, minDigits = 7 } = {}) {
+  if (isEmpty(phoneNumber)) return required ? "Required" : null;
+  const s = asTrimmedString(phoneNumber);
+
+  if (!/^[+()0-9\s\-]+$/.test(s)) return "Invalid phone";
+  if (countDigits(s) < minDigits) return `Phone number must contain at least ${minDigits} digits`;
   return null;
 }

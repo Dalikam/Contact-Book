@@ -1,6 +1,14 @@
-export function validateStreetName(streetName) {
-  if (streetName === null || streetName === undefined || String(streetName).trim() === "") {
-    return "Required";
-  }
-  return null;
+import { validateNameField } from "./sharedValidators.js";
+
+export function validateStreetName(streetName, options = {}) {
+  const opts = {
+    fieldLabel: "Street name",
+    minLength: 2,
+    maxLength: 100,
+    allowHyphen: true,
+    allowApostrophe: true,
+    allowSpace: true,
+    ...options,
+  };
+  return validateNameField(streetName, opts);
 }

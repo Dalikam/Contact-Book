@@ -1,8 +1,7 @@
-// src/App.jsx
 import React, { useEffect, useState } from "react";
 import { fetchCustomers, createCustomer, updateCustomer, deleteCustomer } from "./api";
 import "./index.css";
-import { emptyCustomer } from "./utils/emptyCustomer";
+import { emptyCustomer } from "./forms/emptyCustomer";
 import { validateCustomer } from "./utils/validators/validateCustomer";
 
 import Header from "./components/Header";
