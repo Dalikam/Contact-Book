@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { fetchCustomers, createCustomer, updateCustomer, deleteCustomer } from "./api";
-import "./index.css";
 import { emptyCustomer } from "./forms/emptyCustomer";
 import { validateCustomer } from "./utils/validators/validateCustomer";
-
+import "./index.css";
+import "./styles/uiClasses.css";
 import Header from "./components/Header";
 import MainTable from "./components/MainTable";
 import ContactModal from "./components/ContactModal";
