@@ -7,6 +7,7 @@ import "./styles/uiClasses.css";
 import Header from "./components/Header";
 import MainTable from "./components/MainTable";
 import ContactModal from "./components/ContactModal";
+import ConfirmDialog from "./components/ConfirmDialog"
 
 export default function App() {
   const [rows, setRows] = useState([]);
@@ -16,6 +17,10 @@ export default function App() {
   const [editing, setEditing] = useState(null);
   const [formErrors, setFormErrors] = useState({});
   const [saving, setSaving] = useState(false);
+
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [confirmRow, setConfirmRow] = useState(null);
+  const [confirming, setConfirming] = useState(false);
 
   useEffect(() => { load(); }, []);
 
@@ -78,23 +83,35 @@ export default function App() {
     }
   }
 
-  async function handleDelete(row) {
-    if (!window.confirm("Delete this contact?")) return;
-    setSaving(true);
+  function handleDelete(row) {
+    setConfirmRow(row);
+    setConfirmOpen(true);
+  }
+
+  async function deleteConfirmed() {
+    if (!confirmRow) {
+      setConfirmOpen(false);
+      return;
+    }
+
+    setConfirming(true);
     try {
-      if (row.id != null) {
-        const updatedAll = await deleteCustomer(row.id);
+      if (confirmRow.id != null) {
+        const updatedAll = await deleteCustomer(confirmRow.id);
         setRows(updatedAll);
       } else {
-        setRows(prev => prev.filter(r => r !== row));
+        setRows(prev => prev.filter(r => r !== confirmRow));
       }
     } catch (e) {
       console.error("Delete failed", e);
       alert("Failed to delete contact. See console.");
     } finally {
-      setSaving(false);
+      setConfirming(false);
+      setConfirmOpen(false);
+      setConfirmRow(null);
     }
   }
+
 
   const visibleRows = rows.filter(r => {
     if (!searchTerm) return true;
@@ -130,6 +147,15 @@ export default function App() {
         onClose={closeModal}
         onSave={saveEditing}
         saving={saving}
+      />
+
+      <ConfirmDialog
+        open={confirmOpen}
+        title="Delete contact"
+        message="Are you sure you want to delete this contact?"
+        confirming={confirming}
+        onCancel={() => { setConfirmOpen(false); setConfirmRow(null); }}
+        onConfirm={deleteConfirmed}
       />
     </div>
   );

@@ -1,101 +1,83 @@
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using ContactBookApi.src.Dtos;
+using ContactBookApi.src.Repositories;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using ContactBookApi.Data;
-using ContactBookApi.Models;
+using Microsoft.Extensions.Logging;
 
-namespace ContactBookApi.Controllers;
-
-[ApiController]
-[Route("api/[controller]")]
-public class CustomersController : ControllerBase
+namespace ContactBookApi.Controllers
 {
-    private readonly AppDbContext _db;
-    private readonly ILogger<CustomersController> _logger;
-
-    public CustomersController(AppDbContext db, ILogger<CustomersController> logger)
+    [ApiController]
+    [Route("api/[controller]")]
+    public class CustomersController : ControllerBase
     {
-        _db = db;
-        _logger = logger;
-    }
+        private readonly ICustomerRepository _repo;
+        private readonly ILogger<CustomersController> _logger;
 
-    [HttpGet]
-    public async Task<IActionResult> GetAll()
-    {
-        var customers = await _db.Customers.AsNoTracking().ToListAsync();
-        return Ok(customers);
-    }
-
-    public class BatchDto
-    {
-        public List<Customer>? Added { get; set; }
-        public List<Customer>? Updated { get; set; }
-        public List<int>? DeletedIds { get; set; }
-    }
-
-    [HttpPost("batch")]
-    public async Task<IActionResult> ApplyBatch([FromBody] BatchDto dto)
-    {
-        using var tx = await _db.Database.BeginTransactionAsync();
-
-        try
+        public CustomersController(ICustomerRepository repo, ILogger<CustomersController> logger)
         {
-            if (dto.DeletedIds != null && dto.DeletedIds.Count > 0)
-            {
-                var toDelete = await _db.Customers.Where(c => dto.DeletedIds.Contains(c.Id)).ToListAsync();
-                _db.Customers.RemoveRange(toDelete);
-            }
-
-            if (dto.Updated != null && dto.Updated.Count > 0)
-            {
-                foreach (var updated in dto.Updated)
-                {
-                    var existing = await _db.Customers.FindAsync(updated.Id);
-                    if (existing != null)
-                    {
-                        existing.FirstName = updated.FirstName;
-                        existing.LastName = updated.LastName;
-                        existing.StreetName = updated.StreetName;
-                        existing.HouseNumber = updated.HouseNumber;
-                        existing.ApartmentNumber = updated.ApartmentNumber;
-                        existing.PostalCode = updated.PostalCode;
-                        existing.Town = updated.Town;
-                        existing.PhoneNumber = updated.PhoneNumber;
-                        existing.DateOfBirth = updated.DateOfBirth;
-                        _db.Customers.Update(existing);
-                    }
-                }
-            }
-
-            if (dto.Added != null && dto.Added.Count > 0)
-            {
-                foreach (var a in dto.Added)
-                {
-                    a.Id = 0;
-                    _db.Customers.Add(a);
-                }
-            }
-
-            await _db.SaveChangesAsync();
-            await tx.CommitAsync();
-
-            var all = await _db.Customers.AsNoTracking().ToListAsync();
-            return Ok(all);
+            _repo = repo;
+            _logger = logger;
         }
-        catch (Exception ex)
+
+        [HttpGet]
+        public async Task<IActionResult> GetAll()
         {
-            _logger.LogError(ex, "Error applying batch");
-            await tx.RollbackAsync();
-            return StatusCode(500, "Failed to apply changes");
+            var all = await _repo.GetAllAsync();
+            var dtos = all.ConvertAll(c => new CustomerDto(
+                c.Id, c.FirstName, c.LastName, c.StreetName, c.HouseNumber,
+                c.ApartmentNumber, c.PostalCode, c.Town, c.PhoneNumber, c.DateOfBirth));
+            return Ok(dtos);
         }
-    }
 
-    [HttpDelete("{id:int}")]
-    public async Task<IActionResult> Delete(int id)
-    {
-        var c = await _db.Customers.FindAsync(id);
-        if (c == null) return NotFound();
-        _db.Customers.Remove(c);
-        await _db.SaveChangesAsync();
-        return NoContent();
+        [HttpPost]
+        public async Task<IActionResult> Create([FromBody] CustomerCreateDto dto)
+        {
+            if (!ModelState.IsValid) return BadRequest(ModelState);
+            var updated = await _repo.AddAsync(new[] { dto });
+            var dtos = updated.ConvertAll(c => new CustomerDto(
+                c.Id, c.FirstName, c.LastName, c.StreetName, c.HouseNumber,
+                c.ApartmentNumber, c.PostalCode, c.Town, c.PhoneNumber, c.DateOfBirth));
+            return Ok(dtos);
+        }
+
+        [HttpPut("{id:guid}")]
+        public async Task<IActionResult> Update(Guid id, [FromBody] CustomerUpdateDto dto)
+        {
+            if (!ModelState.IsValid) return BadRequest(ModelState);
+            if (id != dto.Id) return BadRequest("Id mismatch");
+
+            var updated = await _repo.UpdateAsync(new[] { dto });
+            var dtos = updated.ConvertAll(c => new CustomerDto(
+                c.Id, c.FirstName, c.LastName, c.StreetName, c.HouseNumber,
+                c.ApartmentNumber, c.PostalCode, c.Town, c.PhoneNumber, c.DateOfBirth));
+            return Ok(dtos);
+        }
+
+        [HttpPost("batch")]
+        public async Task<IActionResult> ApplyBatch([FromBody] BatchDto batch)
+        {
+            try
+            {
+                var updatedAll = await _repo.ApplyBatchAsync(batch);
+                var dtos = updatedAll.ConvertAll(c => new CustomerDto(
+                    c.Id, c.FirstName, c.LastName, c.StreetName, c.HouseNumber,
+                    c.ApartmentNumber, c.PostalCode, c.Town, c.PhoneNumber, c.DateOfBirth));
+                return Ok(dtos);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to apply batch");
+                return StatusCode(500, "Failed to apply changes");
+            }
+        }
+
+        [HttpDelete("{id:guid}")]
+        public async Task<IActionResult> Delete(Guid id)
+        {
+            var updated = await _repo.DeleteAsync(new[] { id });
+            return NoContent();
+        }
     }
 }
