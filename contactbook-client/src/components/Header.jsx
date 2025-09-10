@@ -1,6 +1,6 @@
 import React from "react";
 
-export default function Header({ searchTerm, setSearchTerm, onAddClick }) {
+export default function Header({ searchTerm, setSearchTerm, onAddClick, viewMode, setViewMode }) {
     return (
         <header className="header">
             <div className="header-inner">
@@ -24,6 +24,25 @@ export default function Header({ searchTerm, setSearchTerm, onAddClick }) {
                                 placeholder="Search contacts"
                                 type="text"
                             />
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                            <button
+                                onClick={() => setViewMode && setViewMode("table")}
+                                className={`action-btn ${viewMode === "table" ? "primary-text" : "muted"}`}
+                                title="Table view"
+                                aria-pressed={viewMode === "table"}
+                            >
+                                <span className="material-symbols-outlined"> grid_view </span>
+                            </button>
+                            <button
+                                onClick={() => setViewMode && setViewMode("grid")}
+                                className={`action-btn ${viewMode === "grid" ? "primary-text" : "muted"}`}
+                                title="Tile view"
+                                aria-pressed={viewMode === "grid"}
+                            >
+                                <span className="material-symbols-outlined"> view_module </span>
+                            </button>
                         </div>
 
                         <button

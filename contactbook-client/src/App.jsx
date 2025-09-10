@@ -6,6 +6,7 @@ import "./index.css";
 import "./styles/uiClasses.css";
 import Header from "./components/Header";
 import MainTable from "./components/MainTable";
+import TilesGrid from "./components/TilesGrid";
 import ContactModal from "./components/ContactModal";
 import ConfirmDialog from "./components/ConfirmDialog"
 
@@ -21,6 +22,7 @@ export default function App() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirmRow, setConfirmRow] = useState(null);
   const [confirming, setConfirming] = useState(false);
+  const [viewMode, setViewMode] = useState("table");
 
   useEffect(() => {
     load();
@@ -140,13 +142,24 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen flex-col w-screen">
-      <Header searchTerm={searchTerm} setSearchTerm={setSearchTerm} onAddClick={openAddModal} />
+      <Header
+        searchTerm={searchTerm}
+        setSearchTerm={setSearchTerm}
+        onAddClick={openAddModal}
+        viewMode={viewMode}
+        setViewMode={setViewMode}
+      />
       <main className="flex-1">
         <div className="w-screen px-4 py-8 sm:px-6 lg:px-8">
           <div className="mb-6">
             <h2 className="text-3xl font-bold tracking-tight text-[var(--text-primary)]">Customer List</h2>
           </div>
-          <MainTable rows={visibleRows} loading={loading} onEdit={openEditModal} onDelete={handleDelete} />
+
+          {viewMode === "table" ? (
+            <MainTable rows={visibleRows} loading={loading} onEdit={openEditModal} onDelete={handleDelete} />
+          ) : (
+            <TilesGrid rows={visibleRows} loading={loading} onEdit={openEditModal} onDelete={handleDelete} />
+          )}
         </div>
       </main>
       <ContactModal
