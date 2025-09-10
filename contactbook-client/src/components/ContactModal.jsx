@@ -8,15 +8,16 @@ export default function ContactModal({ open, editing, formErrors, onChangeField,
         <div className="modal-overlay">
             <div className="modal">
                 <button
-                    type="button"
-                    onClick={onCancel}
-                    aria-label="Close"
-                    title="Close"
-                    className="absolute right-4 top-4 w-8 h-8 flex items-center justify-center rounded-md border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
-                >
-                    <span className="sr-only">Close</span>
-                    <span className="material-symbols-outlined text-sm" aria-hidden="true">close</span>
-                </button>
+  type="button"
+  onClick={onCancel}
+  aria-label="Close"
+  title="Close"
+  className="absolute right-4 top-4 w-7 aspect-square inline-flex items-center justify-center rounded-md border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 hover:text-gray-900 p-0 box-border min-w-0 overflow-hidden"
+>
+  <span className="sr-only">Close</span>
+  <span className="material-symbols-outlined text-[14px] leading-none block m-0" aria-hidden="true">close</span>
+</button>
+
 
                 <h3 className="text-lg font-semibold mb-4">{editing?.id ? "Edit Contact" : "Add Contact"}</h3>
                 <div className="grid grid-cols-2 gap-3">

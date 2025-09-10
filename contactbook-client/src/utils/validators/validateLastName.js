@@ -8,6 +8,9 @@ export function validateLastName(lastName, options = {}) {
     allowHyphen: true,
     allowApostrophe: true,
     allowSpace: true,
+    allowNumbers: false,
+    allowStartAndEndWithNonLetter: false,
+    allowConsecutiveNonLetters: false,
     ...options,
   };
   return validateNameField(lastName, opts);

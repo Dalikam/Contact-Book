@@ -15,13 +15,20 @@ export const startsAndEndsWithLetter = (s) =>
 export const hasConsecutiveNonLetters = (s) =>
     /[^\p{L}]{2,}/u.test(s);
 
-export function buildAllowedCharRegex({ allowHyphen = true, allowApostrophe = true, allowSpace = true } = {}) {
+export function buildAllowedCharRegex({
+    allowHyphen = true,
+    allowApostrophe = true,
+    allowSpace = true,
+    allowNumbers = false
+} = {}) {
     let chars = "\\p{L}";
+    if (allowNumbers) chars += "0-9";
     if (allowHyphen) chars += "\\-";
     if (allowApostrophe) chars += "'";
     if (allowSpace) chars += " ";
     return new RegExp(`^[${chars}]+$`, "u");
 }
+
 
 export const validateLength = (s, min = 1, max = 100) => {
     if (s.length < min) return `Must be at least ${min} characters`;
@@ -78,6 +85,9 @@ export function validateNameField(value, opts = {}) {
         allowHyphen = true,
         allowApostrophe = true,
         allowSpace = true,
+        allowNumbers = false,
+        allowStartAndEndWithNonLetter = false,
+        allowConsecutiveNonLetters = false,
         fieldLabel = "Field",
     } = opts;
 
@@ -89,15 +99,15 @@ export function validateNameField(value, opts = {}) {
     const lenErr = validateLength(normalized, minLength, maxLength);
     if (lenErr) return `${fieldLabel}: ${lenErr}`;
 
-    if (!startsAndEndsWithLetter(normalized)) {
+    if (!allowStartAndEndWithNonLetter && !startsAndEndsWithLetter(normalized)) {
         return `${fieldLabel} must start and end with a letter`;
     }
 
-    if (hasConsecutiveNonLetters(normalized)) {
+    if (!allowConsecutiveNonLetters && hasConsecutiveNonLetters(normalized)) {
         return `${fieldLabel} contains invalid consecutive special characters`;
     }
 
-    const allowed = buildAllowedCharRegex({ allowHyphen, allowApostrophe, allowSpace });
+    const allowed = buildAllowedCharRegex({ allowHyphen, allowApostrophe, allowSpace, allowNumbers });
     if (!allowed.test(normalized)) {
         return `${fieldLabel} contains invalid characters`;
     }

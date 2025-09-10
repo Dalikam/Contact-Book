@@ -8,6 +8,9 @@ export function validateTown(town, options = {}) {
     allowHyphen: true,
     allowApostrophe: true,
     allowSpace: true,
+    allowNumbers: true,
+    allowStartAndEndWithNonLetter: true,
+    allowConsecutiveNonLetters: true,
     ...options,
   };
   return validateNameField(town, opts);

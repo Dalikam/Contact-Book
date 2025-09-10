@@ -8,6 +8,9 @@ export function validateFirstName(firstName, options = {}) {
     allowHyphen: true,
     allowApostrophe: true,
     allowSpace: true,
+    allownumbers: false,
+    allowStartAndEndWithNonLetter: false,
+    allowConsecutiveNonLetters: false,
     ...options,
   };
 
