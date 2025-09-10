@@ -28,21 +28,31 @@ export default function Header({ searchTerm, setSearchTerm, onAddClick, viewMode
 
                         <div className="flex items-center gap-2">
                             <button
+                                type="button"
                                 onClick={() => setViewMode && setViewMode("table")}
-                                className={`action-btn ${viewMode === "table" ? "primary-text" : "muted"}`}
+                                className={`action-btn ${viewMode === "table" ? "selected" : "muted"}`}
                                 title="Table view"
                                 aria-pressed={viewMode === "table"}
+                                aria-label="Table view"
                             >
-                                <span className="material-symbols-outlined"> grid_view </span>
+                                <span className="material-symbols-outlined" aria-hidden>
+                                    table_rows
+                                </span>
                             </button>
+
                             <button
+                                type="button"
                                 onClick={() => setViewMode && setViewMode("grid")}
-                                className={`action-btn ${viewMode === "grid" ? "primary-text" : "muted"}`}
+                                className={`action-btn ${viewMode === "grid" ? "selected" : "muted"}`}
                                 title="Tile view"
                                 aria-pressed={viewMode === "grid"}
+                                aria-label="Tile view"
                             >
-                                <span className="material-symbols-outlined"> view_module </span>
+                                <span className="material-symbols-outlined" aria-hidden>
+                                    grid_view
+                                </span>
                             </button>
+
                         </div>
 
                         <button
