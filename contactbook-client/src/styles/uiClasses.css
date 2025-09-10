@@ -156,3 +156,34 @@
 @media (max-width: 480px) {
   .modal { max-width: 96%; }
 }
+
+.modal { position: relative; /* added so the close button is positioned relative to the modal */ }
+
+
+.modal-close {
+position: absolute;
+top: 12px;
+left: 12px;
+width: 36px;
+height: 36px;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+border: none;
+background: rgba(255,255,255,0.95);
+border-radius: 8px;
+box-shadow: 0 2px 6px rgba(2,6,23,0.08);
+cursor: pointer;
+color: var(--text-secondary);
+padding: 0;
+transition: background 120ms ease, transform 60ms ease;
+z-index: 60;
+}
+
+
+.modal-close svg { width: 16px; height: 16px; }
+
+
+.modal-close:hover { background: rgba(0,0,0,0.04); transform: translateY(-1px); color: var(--text-primary); }
+.modal-close:active { transform: translateY(0); }
+.modal-close:focus { outline: none; box-shadow: 0 0 0 4px rgba(17,115,212,0.12); }

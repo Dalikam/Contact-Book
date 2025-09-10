@@ -15,14 +15,16 @@ export default function App() {
   const [searchTerm, setSearchTerm] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
+  const [originalEditing, setOriginalEditing] = useState(null);
   const [formErrors, setFormErrors] = useState({});
   const [saving, setSaving] = useState(false);
-
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirmRow, setConfirmRow] = useState(null);
   const [confirming, setConfirming] = useState(false);
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+  }, []);
 
   async function load() {
     setLoading(true);
@@ -38,12 +40,15 @@ export default function App() {
   }
 
   function openAddModal() {
-    setEditing({ ...emptyCustomer() });
+    const empty = { ...emptyCustomer() };
+    setOriginalEditing({ ...empty });
+    setEditing(empty);
     setFormErrors({});
     setModalOpen(true);
   }
 
   function openEditModal(row) {
+    setOriginalEditing({ ...row });
     setEditing({ ...row });
     setFormErrors({});
     setModalOpen(true);
@@ -53,17 +58,27 @@ export default function App() {
     setModalOpen(false);
     setEditing(null);
     setFormErrors({});
+    setOriginalEditing(null);
+  }
+
+  async function cancelEditing() {
+    setModalOpen(false);
+    setEditing(null);
+    setFormErrors({});
+    setOriginalEditing(null);
+    await load();
   }
 
   function onChangeField(field, value) {
     setEditing(prev => ({ ...prev, [field]: value }));
   }
 
+  const hasChanges = Boolean(editing && originalEditing && JSON.stringify(editing) !== JSON.stringify(originalEditing));
+
   async function saveEditing() {
     const errs = validateCustomer(editing);
     setFormErrors(errs);
     if (Object.keys(errs).length > 0) return;
-
     setSaving(true);
     try {
       if (editing.id != null) {
@@ -93,7 +108,6 @@ export default function App() {
       setConfirmOpen(false);
       return;
     }
-
     setConfirming(true);
     try {
       if (confirmRow.id != null) {
@@ -112,7 +126,6 @@ export default function App() {
     }
   }
 
-
   const visibleRows = rows.filter(r => {
     if (!searchTerm) return true;
     const q = searchTerm.toLowerCase();
@@ -128,33 +141,33 @@ export default function App() {
   return (
     <div className="flex min-h-screen flex-col w-screen">
       <Header searchTerm={searchTerm} setSearchTerm={setSearchTerm} onAddClick={openAddModal} />
-
       <main className="flex-1">
         <div className="w-screen px-4 py-8 sm:px-6 lg:px-8">
           <div className="mb-6">
             <h2 className="text-3xl font-bold tracking-tight text-[var(--text-primary)]">Customer List</h2>
           </div>
-
           <MainTable rows={visibleRows} loading={loading} onEdit={openEditModal} onDelete={handleDelete} />
         </div>
       </main>
-
       <ContactModal
         open={modalOpen}
         editing={editing}
         formErrors={formErrors}
         onChangeField={onChangeField}
-        onClose={closeModal}
+        onCancel={cancelEditing}
         onSave={saveEditing}
         saving={saving}
+        hasChanges={hasChanges}
       />
-
       <ConfirmDialog
         open={confirmOpen}
         title="Delete contact"
         message="Are you sure you want to delete this contact?"
         confirming={confirming}
-        onCancel={() => { setConfirmOpen(false); setConfirmRow(null); }}
+        onCancel={() => {
+          setConfirmOpen(false);
+          setConfirmRow(null);
+        }}
         onConfirm={deleteConfirmed}
       />
     </div>
