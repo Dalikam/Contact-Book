@@ -148,15 +148,18 @@ export default function App(): JSX.Element {
   });
 
   return (
-    <div className="flex min-h-screen flex-col w-screen">
-      <Header
-        searchTerm={searchTerm}
-        setSearchTerm={setSearchTerm}
-        onAddClick={openAddModal}
-        viewMode={viewMode}
-        setViewMode={setViewMode}
-      />
-      <main className="flex-1">
+    <div className="flex min-h-screen flex-col w-screen overflow-visible">
+      <div className="fixed top-0 left-0 right-0 z-50 bg-white shadow-sm">
+        <Header
+          searchTerm={searchTerm}
+          setSearchTerm={setSearchTerm}
+          onAddClick={openAddModal}
+          viewMode={viewMode}
+          setViewMode={setViewMode}
+        />
+      </div>
+
+      <main className="flex-1 pt-16">
         <div className="w-full px-4 py-8 sm:px-6 lg:px-8">
           <div className="mb-6">
             <h2 className="text-3xl font-bold tracking-tight text-[var(--text-primary)]">Customer List</h2>
