@@ -15,7 +15,6 @@
   --rounded-lg: 0.5rem;
 }
 
-/* Prevent horizontal bottom scrollbar caused by 100vw / w-screen combinations */
 html, body {
   box-sizing: border-box;
   margin: 0;
@@ -65,7 +64,6 @@ html, body {
   color: var(--primary-color);
 }
 
-/* Search input: responsive */
 .search-input {
   width: 20rem;
   max-width: 100%;
@@ -153,7 +151,6 @@ html, body {
   box-shadow: var(--shadow-sm);
 }
 
-/* table scroll wrapper: horizontal scrolling only inside this element */
 .table-scroll {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
@@ -180,7 +177,6 @@ html, body {
   color: var(--gray-500);
 }
 
-/* Allow general cells to wrap on narrow screens */
 .table-cell {
   padding: 1rem;
   white-space: normal;
@@ -188,7 +184,6 @@ html, body {
   vertical-align: middle;
 }
 
-/* Keep phone column and last actions column from wrapping (phone is 8th column) */
 .table th:nth-child(8),
 .table td:nth-child(8),
 .table th:last-child,

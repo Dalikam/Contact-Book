@@ -9,6 +9,7 @@ import MainTable from "./components/MainTable";
 import TilesGrid from "./components/TilesGrid";
 import ContactModal from "./components/ContactModal";
 import ConfirmDialog from "./components/ConfirmDialog";
+import { sortCustomers } from "./utils/sortCustomers";
 
 type FormErrors = Record<string, string>;
 
@@ -35,7 +36,7 @@ export default function App(): JSX.Element {
     setLoading(true);
     try {
       const data = await fetchCustomers();
-      setRows((data ?? []) as Customer[]);
+      setRows(sortCustomers((data ?? []) as Customer[]));
     } catch (e) {
       console.error("Failed to load customers", e);
       setRows([]);
@@ -92,11 +93,11 @@ export default function App(): JSX.Element {
     try {
       if (editing.id != null) {
         const updatedAll = (await updateCustomer(editing)) as Customer[];
-        setRows(updatedAll);
+        setRows(sortCustomers(updatedAll));
       } else {
         const toCreate = { ...editing };
         const updatedAll = (await createCustomer(toCreate)) as Customer[];
-        setRows(updatedAll);
+        setRows(sortCustomers(updatedAll));
       }
       closeModal();
     } catch (e) {
@@ -121,9 +122,9 @@ export default function App(): JSX.Element {
     try {
       if (confirmRow.id != null) {
         const updatedAll = (await deleteCustomer(confirmRow.id)) as Customer[];
-        setRows(updatedAll);
+        setRows(sortCustomers(updatedAll));
       } else {
-        setRows((prev) => prev.filter((r) => r !== confirmRow));
+        setRows((prev) => sortCustomers(prev.filter((r) => r !== confirmRow)));
       }
     } catch (e) {
       console.error("Delete failed", e);
