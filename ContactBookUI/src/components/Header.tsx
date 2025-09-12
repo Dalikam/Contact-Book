@@ -20,7 +20,7 @@ export default function Header({
 }: HeaderProps): JSX.Element {
   return (
     <header className="header">
-      <div className="header-inner">
+      <div className="header-inner" role="banner">
         <div className="flex h-16 items-center justify-between">
           <div className="brand">
             <div className="brand-icon">
@@ -32,7 +32,7 @@ export default function Header({
           </div>
 
           <div className="flex items-center gap-4">
-            <div className="relative">
+            <div className="relative min-w-0">
               <span className="material-symbols-outlined absolute left-3 top-8 -translate-y-1/2 text-gray-400"> search </span>
               <input
                 value={searchTerm}

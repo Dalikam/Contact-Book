@@ -22,7 +22,7 @@ export default function ContactRow({ row, idx, onEdit, onDelete }: ContactRowPro
       <td className="table-cell">{row.phoneNumber ?? <span className="text-gray-400">—</span>}</td>
       <td className="table-cell">{row.dateOfBirth ? String(row.dateOfBirth).split("T")[0] : <span className="text-gray-400">—</span>}</td>
       <td className="table-cell">
-        {computeAge(row.dateOfBirth) !== "" ? `${computeAge(row.dateOfBirth)} yrs` : <span className="text-gray-400">—</span>}
+        {computeAge(row.dateOfBirth) !== "" ? `${computeAge(row.dateOfBirth)}` : <span className="text-gray-400">—</span>}
       </td>
       <td className="table-cell text-right text-sm font-medium">
         <div className="flex items-center justify-end gap-4">

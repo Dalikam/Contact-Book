@@ -10,7 +10,6 @@ import TilesGrid from "./components/TilesGrid";
 import ContactModal from "./components/ContactModal";
 import ConfirmDialog from "./components/ConfirmDialog";
 
-
 type FormErrors = Record<string, string>;
 
 export default function App(): JSX.Element {
@@ -102,8 +101,6 @@ export default function App(): JSX.Element {
       closeModal();
     } catch (e) {
       console.error("Save failed", e);
-      // zachowuję zachowanie oryginalne
-      // w przyszłości możesz zamienić alert na toast
       alert("Failed to save contact. See console.");
     } finally {
       setSaving(false);
@@ -160,7 +157,7 @@ export default function App(): JSX.Element {
         setViewMode={setViewMode}
       />
       <main className="flex-1">
-        <div className="w-screen px-4 py-8 sm:px-6 lg:px-8">
+        <div className="w-full px-4 py-8 sm:px-6 lg:px-8">
           <div className="mb-6">
             <h2 className="text-3xl font-bold tracking-tight text-[var(--text-primary)]">Customer List</h2>
           </div>

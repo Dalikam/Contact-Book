@@ -15,6 +15,16 @@
   --rounded-lg: 0.5rem;
 }
 
+/* Prevent horizontal bottom scrollbar caused by 100vw / w-screen combinations */
+html, body {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  overflow-x: hidden;
+}
+*, *:before, *:after { box-sizing: inherit; }
+
 .header {
   position: sticky;
   top: 0;
@@ -25,7 +35,8 @@
 }
 
 .header-inner {
-  width: 100vw;
+  width: 100%;
+  box-sizing: border-box;
   padding-left: 1rem;
   padding-right: 1rem;
 }
@@ -54,13 +65,22 @@
   color: var(--primary-color);
 }
 
+/* Search input: responsive */
 .search-input {
   width: 20rem;
+  max-width: 100%;
   border-radius: var(--rounded-md);
   border: 1px solid var(--gray-200);
   background-color: var(--gray-100);
   padding: 0.5rem 1rem 0.5rem 2.5rem;
   font-size: 0.875rem;
+  min-width: 0;
+}
+
+@media (max-width: 480px) {
+  .search-input {
+    width: 12rem;
+  }
 }
 
 .search-input:focus {
@@ -133,14 +153,17 @@
   box-shadow: var(--shadow-sm);
 }
 
+/* table scroll wrapper: horizontal scrolling only inside this element */
 .table-scroll {
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .table {
   width: 100%;
-  min-width: 100%;
+  min-width: 0;
   border-collapse: collapse;
+  table-layout: auto;
 }
 
 .table-head {
@@ -157,8 +180,19 @@
   color: var(--gray-500);
 }
 
+/* Allow general cells to wrap on narrow screens */
 .table-cell {
   padding: 1rem;
+  white-space: normal;
+  word-break: break-word;
+  vertical-align: middle;
+}
+
+/* Keep phone column and last actions column from wrapping (phone is 8th column) */
+.table th:nth-child(8),
+.table td:nth-child(8),
+.table th:last-child,
+.table td:last-child {
   white-space: nowrap;
 }
 
@@ -198,6 +232,7 @@
   background: transparent;
   border: none;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .action-btn:hover {
@@ -217,7 +252,6 @@
 .modal {
   position: relative;
 }
-
 
 .modal-close {
   position: absolute;
@@ -239,12 +273,10 @@
   z-index: 60;
 }
 
-
 .modal-close svg {
   width: 16px;
   height: 16px;
 }
-
 
 .modal-close:hover {
   background: rgba(0, 0, 0, 0.04);
