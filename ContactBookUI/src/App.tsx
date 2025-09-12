@@ -67,12 +67,11 @@ export default function App(): JSX.Element {
     setOriginalEditing(null);
   }
 
-  async function cancelEditing() {
+  function cancelEditing() {
     setModalOpen(false);
     setEditing(null);
     setFormErrors({});
     setOriginalEditing(null);
-    await load();
   }
 
   function onChangeField(field: keyof Omit<Customer, "id">, value: string) {
