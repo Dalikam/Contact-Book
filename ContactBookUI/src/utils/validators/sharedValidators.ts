@@ -62,7 +62,6 @@ export function tryParseDate(value: unknown): Date | null {
   return null;
 }
 
-/* ---- apartment helpers ---- */
 export const apartmentAllowedPattern = /^[\p{L}0-9\/\-\s]+$/u;
 export const apartmentSeparatorChars = "/\\-\\s";
 export const apartmentLeadingOrTrailingSeparatorPattern = new RegExp(
@@ -84,7 +83,6 @@ export function normalizeApartmentString(s: unknown): string {
   return String(s).replace(/\u00A0|\u2007|\u202F/g, " ").trim();
 }
 
-/* ---- name field validator (generic) ---- */
 export type NameFieldOptions = {
   required?: boolean;
   minLength?: number;

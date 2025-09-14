@@ -8,7 +8,7 @@ export function validateFirstName(firstName: unknown, options: Record<string, an
     allowHyphen: true,
     allowApostrophe: true,
     allowSpace: true,
-    allowNumbers: false, // corrected typo from 'allownumbers'
+    allowNumbers: false,
     allowStartAndEndWithNonLetter: false,
     allowConsecutiveNonLetters: false,
     ...options,
