@@ -1,7 +1,3 @@
-// Repositories/ICustomerRepository.cs
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using ContactBookApi.src.Dtos;
 using ContactBookApi.src.Models;
 

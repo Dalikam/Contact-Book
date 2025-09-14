@@ -1,4 +1,3 @@
-using System;
 using System.ComponentModel.DataAnnotations;
 
 namespace ContactBookApi.src.Models
@@ -6,7 +5,6 @@ namespace ContactBookApi.src.Models
     public class Customer
     {
         public Guid Id { get; set; }
-
         [Required] public string FirstName { get; set; } = string.Empty;
         [Required] public string LastName { get; set; } = string.Empty;
         [Required] public string StreetName { get; set; } = string.Empty;

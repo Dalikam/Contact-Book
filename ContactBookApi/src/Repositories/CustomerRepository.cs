@@ -1,12 +1,6 @@
-// Repositories/CustomerRepository.cs
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using ContactBookApi.src.Data;
 using ContactBookApi.src.Dtos;
 using ContactBookApi.src.Models;
-using ContactBookApi.src.Repositories;
 using Microsoft.EntityFrameworkCore;
 
 namespace ContactBookApi.src.Repositories
@@ -96,7 +90,7 @@ namespace ContactBookApi.src.Repositories
 
         public async Task<List<Customer>> ApplyBatchAsync(BatchDto batch)
         {
-            using var tx = await _db.Database.BeginTransactionAsync();
+            using var dbTransaction = await _db.Database.BeginTransactionAsync();
 
             try
             {
@@ -147,13 +141,13 @@ namespace ContactBookApi.src.Repositories
                 }
 
                 await _db.SaveChangesAsync();
-                await tx.CommitAsync();
+                await dbTransaction.CommitAsync();
 
                 return await GetAllAsync();
             }
             catch
             {
-                await tx.RollbackAsync();
+                await dbTransaction.RollbackAsync();
                 throw;
             }
         }

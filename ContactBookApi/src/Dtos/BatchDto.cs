@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-
 namespace ContactBookApi.src.Dtos
 {
     public class BatchDto

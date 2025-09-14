@@ -1,5 +1,3 @@
-using System;
-
 namespace ContactBookApi.src.Dtos
 {
     public record CustomerDto(
