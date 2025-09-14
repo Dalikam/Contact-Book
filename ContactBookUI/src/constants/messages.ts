@@ -15,6 +15,12 @@ export type ValidateMessages = {
   tooYoung: (fieldLabel: string, min: number) => string;
   tooOld: (fieldLabel: string, max: number) => string;
 
+  mustStartAndEndWithLetter: (fieldLabel: string) => string;
+
+  invalidConsecutiveSpecialCharacters: (fieldLabel: string) => string;
+
+  invalidCharacters: (fieldLabel: string) => string;
+
   invalidPhone: string;
   phoneTooShort: (minDigits: number) => string;
 
@@ -52,6 +58,15 @@ export const validateMessages: ValidateMessages = {
 
   tooOld: (fieldLabel, max) =>
     `${fieldLabel} must represent age at most ${max}`,
+
+  mustStartAndEndWithLetter: (fieldLabel) =>
+    `${fieldLabel} must start and end with a letter`,
+
+  invalidCharacters: (fieldLabel) => 
+    `${fieldLabel} contains invalid characters`,
+
+  invalidConsecutiveSpecialCharacters: (fieldLabel) =>
+    `${fieldLabel} contains invalid consecutive special characters`,
 
   invalidPhone: "Invalid phone number",
   phoneTooShort: (minDigits) =>

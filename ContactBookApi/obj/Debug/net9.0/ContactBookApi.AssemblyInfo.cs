@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ContactBookApi")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ed3b368446e52000a379e15570155559a7d29231")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0fd715f9b483e05e8e719d54c84a3c64b4f26b93")]
 [assembly: System.Reflection.AssemblyProductAttribute("ContactBookApi")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ContactBookApi")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

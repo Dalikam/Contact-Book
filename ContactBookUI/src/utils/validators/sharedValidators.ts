@@ -34,9 +34,9 @@ export function buildAllowedCharRegex({
   return new RegExp(`^[${chars}]+$`, "u");
 }
 
-export const validateLength = (s: string, min = 1, max = 100): string | null => {
-  if (s.length < min) return `Must be at least ${min} characters`;
-  if (s.length > max) return `Must be at most ${max} characters`;
+export const validateLength = (s: string, min = 1, max = 100, fieldLabel = "Field"): string | null => {
+  if (s.length < min) return validateMessages.tooShort(fieldLabel, min);
+  if (s.length > max) return validateMessages.tooLong(fieldLabel, max);
   return null;
 };
 
@@ -115,20 +115,20 @@ export function validateNameField(value: unknown, opts: NameFieldOptions = {}): 
   const raw = asTrimmedString(value);
   const normalized = normalizeApostrophes(raw);
 
-  const lenErr = validateLength(normalized, minLength, maxLength);
-  if (lenErr) return `${fieldLabel}: ${lenErr}`;
+  const lenErr = validateLength(normalized, minLength, maxLength, fieldLabel);
+  if (lenErr) return lenErr;
 
   if (!allowStartAndEndWithNonLetter && !startsAndEndsWithLetter(normalized)) {
-    return `${fieldLabel} must start and end with a letter`;
+    return validateMessages.mustStartAndEndWithLetter(fieldLabel);
   }
 
   if (!allowConsecutiveNonLetters && hasConsecutiveNonLetters(normalized)) {
-    return `${fieldLabel} contains invalid consecutive special characters`;
+    return validateMessages.invalidConsecutiveSpecialCharacters(fieldLabel);
   }
 
   const allowed = buildAllowedCharRegex({ allowHyphen, allowApostrophe, allowSpace, allowNumbers });
   if (!allowed.test(normalized)) {
-    return `${fieldLabel} contains invalid characters`;
+    return validateMessages.invalidCharacters(fieldLabel);
   }
 
   return null;
